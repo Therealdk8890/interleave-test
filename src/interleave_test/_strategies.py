@@ -9,7 +9,7 @@ thread) are recorded but not delegated.
 from __future__ import annotations
 
 import random
-from typing import List, Optional
+from typing import Optional
 
 from ._errors import ReplayDivergence
 
