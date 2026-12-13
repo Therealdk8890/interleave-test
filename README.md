@@ -2,17 +2,11 @@
 
 **Deterministic thread-interleaving testing for Python — find the race before free-threading finds it for you.**
 
-Free-threaded Python (PEP 703, shipping in 3.13/3.14) removes the GIL, and
-with it the accidental serialization that kept most pure-Python race
-conditions asleep. The races were always there — `x += 1` has been three
-bytecodes all along — but your tests ran them one thread switch per 5 ms and
-never saw the bad ordering. Running tests "in parallel and hoping"
-(the `pytest-run-parallel` approach) samples a handful of schedules out of
-millions. Rust solved this problem with
-[loom](https://github.com/tokio-rs/loom): take control of the scheduler and
-*search* the interleaving space. Python has had nothing comparable.
-
-`interleave-test` is that tool:
+A counter can lose an update when two threads read the same value before
+either writes it back. Model the two workers, then let `interleave-test`
+choose when to switch between them. If an assertion fails, save the schedule
+and replay it while you test the fix. This works on standard and free-threaded
+CPython builds.
 
 - **Controlled scheduler** — your model's threads are serialized and every
   bytecode instruction (or line) plus every synchronization operation is a
@@ -40,10 +34,13 @@ Requires Python ≥ 3.12 (built on `sys.monitoring`, PEP 669). Pure Python, no
 dependencies.
 
 ```
-pip install interleave-test
+python -m pip install interleave-test
 ```
 
-(Not yet on PyPI? Install from a source checkout with `pip install .`.)
+From a checkout, run `python examples/counter_race.py` after installation.
+The [example](examples/counter_race.py) intentionally leaves the counter
+unlocked. A `RaceFound` traceback means the scheduler exposed a lost update.
+The schedule number can vary with the interpreter.
 
 ## Sixty seconds
 
